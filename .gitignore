@@ -9,3 +9,8 @@
 /dataSources/
 /dataSources.local.xml
 /.idea
+# Local environment files may contain credentials.
+.env
+.env.*
+**/.env
+**/.env.*

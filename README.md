@@ -1,6 +1,6 @@
 # Biblioteca Digital
 
-Aplicação web para gestão de livros, desenvolvida em Angular no frontend e em Java com Spring Boot no backend. A ideia principal é permitir que o usuário visualize, cadastre, edite e exclua livros em uma interface simples, com os dados armazenados em uma instância local do MongoDB.
+Aplicação web para gestão de livros, desenvolvida em Angular no frontend e em Java com Spring Boot no backend. A ideia principal é permitir que o usuário visualize, cadastre, edite e exclua livros em uma interface simples, com os dados armazenados no MongoDB Atlas.
 
 ## Como o projeto funciona
 
@@ -9,7 +9,7 @@ O fluxo da aplicação é o seguinte:
 1. O usuário acessa a interface em Angular.
 2. A tela de livros consome a API REST do backend.
 3. O backend Spring Boot recebe as requisições HTTP e executa a lógica de negócio.
-4. Os dados são persistidos no MongoDB local.
+4. Os dados são persistidos no MongoDB Atlas.
 5. A resposta volta para o frontend e a interface é atualizada.
 
 Em resumo:
@@ -49,7 +49,7 @@ A aplicação permite realizar as operações básicas de um catálogo de livros
 
 ### Banco de dados
 
-- MongoDB Community Server (local)
+- MongoDB Atlas
 
 ## Estrutura do projeto
 
@@ -74,33 +74,25 @@ biblioteca-digital/
 
 ## Fluxo de execução do sistema
 
-### 1) Instalar e iniciar o MongoDB local
+### 1) Configurar o MongoDB Atlas
 
-Instale o MongoDB Community Server e o MongoDB Shell (`mongosh`) se ainda não estiverem instalados. A API está configurada para conectar por padrão em `mongodb://localhost:27017` e usar o banco `biblioteca-digital`.
+A API conecta ao cluster MongoDB Atlas usando a URI fornecida em `MONGODB_URI` e o banco definido em `MONGODB_DATABASE` (padrão: `biblioteca-digital`). A URI é obrigatória: sem ela, o backend não usa silenciosamente uma instância local. Obtenha a URI em **MongoDB Atlas → Connect → Drivers**. Ela contém credenciais de acesso; não a compartilhe nem a inclua em arquivos versionados.
 
-No Windows, inicie o serviço **MongoDB Server** pelo aplicativo Serviços ou, em um terminal como administrador, execute:
+No Atlas, confirme que o usuário de banco tem permissão sobre o banco e que o endereço de saída da máquina que executa a API está permitido na lista de acesso de rede. Use a URI `mongodb+srv://` copiada das configurações de conexão do cluster.
 
-```powershell
-Start-Service MongoDB
-```
+`MONGODB_URI` deve conter o endpoint e a autenticação fornecidos pelo Atlas. `MONGODB_DATABASE` seleciona o banco usado pela API. As variáveis são definidas no mesmo terminal que iniciará o backend. Arquivos `.env` e variantes são ignorados pelo Git, mas a aplicação não os carrega automaticamente.
 
-Se instalou o MongoDB sem serviço do Windows, inicie o servidor manualmente (ajuste o caminho conforme sua instalação):
+A API utiliza as coleções `livros` e `autores`. A conexão ao Atlas não copia dados de outra instância; os documentos já existentes no Atlas permanecem no banco selecionado.
 
-```powershell
- mongod --dbpath C:\data\db
-```
+### 2) Inicializar o backend
 
-Crie a pasta `C:\data\db` antes, caso ela não exista. Mantenha o terminal do `mongod` aberto enquanto usar a aplicação. Não é necessário configurar `MONGODB_URI` nem `MONGODB_DATABASE` para a configuração padrão. Se quiser substituir os valores padrão, configure essas variáveis no mesmo terminal em que iniciará a API.
-
-A API usa o banco `biblioteca-digital` e as coleções `livros` e `autores`. O MongoDB cria o banco e as coleções quando os primeiros documentos forem gravados.
-
-### 2) Executar a API backend
-
-Na raiz do projeto:
+Abra um primeiro terminal na raiz do projeto. Quando solicitado, cole a URI completa obtida em **MongoDB Atlas → Connect → Drivers**. As variáveis ficam disponíveis para a API nessa sessão do PowerShell.
 
 ```powershell
 cd "backend\biblioteca-digital-api"
-.\mvnw spring-boot:run
+$env:MONGODB_URI = Read-Host "Cole a URI completa do MongoDB Atlas"
+$env:MONGODB_DATABASE = "biblioteca-digital"
+.\mvnw.cmd spring-boot:run
 ```
 
 A API ficará disponível em:
@@ -109,15 +101,17 @@ A API ficará disponível em:
 http://localhost:8080
 ```
 
-### 3) Executar o frontend
+### 3) Inicializar o frontend
 
-Em outro terminal:
+Abra um segundo terminal na raiz do projeto e execute:
 
 ```powershell
 cd "frontend\biblioteca-digital"
-npm install
-npm start
+npm.cmd install
+npm.cmd start
 ```
+
+O comando `npm.cmd` evita o bloqueio de execução do arquivo `npm.ps1` no PowerShell deste ambiente Windows.
 
 O Angular iniciará a aplicação em:
 
@@ -149,7 +143,7 @@ Angular -> API REST -> MongoDB
 
 ## Entrega NoSQL (MongoDB)
 
-A entrega NoSQL utiliza as entidades `Livro` e `Autor` e contém exemplos de consultas para execução no MongoDB local.
+A entrega NoSQL utiliza as entidades `Livro` e `Autor` e contém exemplos de consultas para execução com `mongosh`. O script seleciona `biblioteca_digital`, enquanto a API usa `biblioteca-digital`; são bancos distintos.
 
 O arquivo [`mongo/consultas.js`](mongo/consultas.js) reúne consultas com operações como:
 
@@ -162,10 +156,10 @@ O arquivo [`mongo/consultas.js`](mongo/consultas.js) reúne consultas com opera�
 
 ### Executar as consultas MongoDB
 
-Com o MongoDB local em execução e o `mongosh` instalado, execute a partir da raiz do projeto:
+Com o `mongosh` instalado, conecte ao cluster Atlas usando uma URI mantida em variável de ambiente. Atenção: o script contém inserções, atualizações e exclusão de dados de demonstração e seleciona `biblioteca_digital`; revise o alvo antes de executá-lo. Ele não deve ser usado para migrar nem para acessar os documentos existentes da API em `biblioteca-digital`.
 
 ```powershell
-mongosh "mongodb://localhost:27017/biblioteca-digital" ".\mongo\consultas.js"
+mongosh $env:MONGODB_URI ".\mongo\consultas.js"
 ```
 
 ## Screenshots
