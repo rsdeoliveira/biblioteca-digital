@@ -11,6 +11,8 @@
 /.idea
 # IntelliJ IDEA metadata in any project directory.
 **/.idea/
+# Local VS Code workspace settings.
+/.vscode/settings.json
 # Maven build output in any module.
 **/target/
 # Local environment files may contain credentials.
