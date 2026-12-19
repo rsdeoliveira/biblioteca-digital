@@ -9,6 +9,10 @@
 /dataSources/
 /dataSources.local.xml
 /.idea
+# IntelliJ IDEA metadata in any project directory.
+**/.idea/
+# Maven build output in any module.
+**/target/
 # Local environment files may contain credentials.
 .env
 .env.*
