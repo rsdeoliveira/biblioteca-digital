@@ -1,6 +1,17 @@
 // Consultas da entrega NoSQL — Biblioteca Digital
-// Execute no mongosh conectado ao banco biblioteca_digital.
-// Os inserts são dados de demonstração e devem ser executados uma única vez.
+//
+// Execute no mongosh conectado ao MongoDB Atlas.
+// Este script utiliza o banco biblioteca_digital,
+// independente do banco biblioteca-digital utilizado pela API.
+//
+// IMPORTANTE:
+// - Os inserts são dados de demonstração.
+// - Execute as operações de inserção apenas uma vez.
+// - Os dados deste script não são compartilhados automaticamente
+//   com a aplicação.
+//
+// Banco utilizado neste script: biblioteca_digital
+// Banco utilizado pela API: biblioteca-digital
 
 use('biblioteca_digital');
 
@@ -79,5 +90,8 @@ db.livros.updateOne(
 );
 
 // deleteOne: exclui somente o documento que corresponde ao filtro.
-// O documento de demonstração _id: 5 é removido ao executar esta instrução.
+//
+// ATENÇÃO:
+// Esta operação remove permanentemente o livro com _id: 5.
+// Execute somente após concluir as consultas que utilizam esse registro.
 db.livros.deleteOne({ _id: 5 });

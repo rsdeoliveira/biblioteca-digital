@@ -141,6 +141,61 @@ A comunicação segue o padrão:
 Angular -> API REST -> MongoDB
 ```
 
+## Como conectar ao MongoDB Atlas
+
+### Passo 1 — Acessar o MongoDB Atlas
+
+1. Entre em https://cloud.mongodb.com/.
+2. Acesse o projeto e selecione o cluster.
+3. Clique em **Connect**.
+4. Escolha a opção de conexão pelo **MongoDB Shell**.
+5. Copie o comando apresentado pelo Atlas.
+
+### Passo 2 — Executar o comando
+
+No terminal, execute o comando copiado. O exemplo abaixo usa valores genéricos:
+
+```powershell
+mongosh "mongodb+srv://SEU_CLUSTER.mongodb.net/" --apiVersion 1 --username SEU_USUARIO
+```
+
+- Substitua `SEU_CLUSTER` pelo endereço do cluster.
+- Substitua `SEU_USUARIO` pelo usuário do banco de dados.
+- Quando aplicável, o `mongosh` solicitará a senha durante a conexão.
+- O usuário e a senha são credenciais do banco de dados e podem ser diferentes dos dados de acesso à conta MongoDB Atlas.
+
+Não coloque senhas ou credenciais reais neste README nem em comandos compartilhados.
+
+### Passo 3 — Selecionar o banco
+
+Após conectar, selecione o banco usado pela aplicação e confira o nome:
+
+```javascript
+use('biblioteca-digital');
+
+db.getName();
+```
+
+O comando `db.getName()` confirma qual banco está selecionado.
+
+### Passo 4 — Consultar os dados
+
+```javascript
+show collections
+
+db.livros.find()
+
+db.autores.find()
+```
+
+`show collections` lista as coleções do banco; `find()` consulta os documentos de cada coleção.
+
+> **Atenção:** A aplicação utiliza o banco `biblioteca-digital`. O script `mongo/consultas.js` utiliza o banco `biblioteca_digital`. São bancos diferentes. Para executar o script da entrega NoSQL, selecione o banco com underline:
+>
+> ```javascript
+> use('biblioteca_digital');
+> ```
+
 ## Entrega NoSQL (MongoDB)
 
 A entrega NoSQL utiliza as entidades `Livro` e `Autor` e contém exemplos de consultas para execução com `mongosh`. O script seleciona `biblioteca_digital`, enquanto a API usa `biblioteca-digital`; são bancos distintos.
